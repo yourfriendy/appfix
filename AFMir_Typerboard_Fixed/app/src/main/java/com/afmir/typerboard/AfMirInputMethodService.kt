@@ -1,6 +1,7 @@
 package com.afmir.typerboard
 
 import android.inputmethodservice.InputMethodService
+import android.view.HapticFeedbackConstants
 import android.view.LayoutInflater
 import android.view.View
 import android.widget.Button
@@ -26,7 +27,8 @@ class AfMirInputMethodService : InputMethodService() {
         keys.forEach { key ->
             val resId = resources.getIdentifier("btn_$key", "id", packageName)
             if (resId != 0) {
-                view.findViewById<Button>(resId)?.setOnClickListener {
+                view.findViewById<Button>(resId)?.setOnClickListener { v ->
+                    v.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
                     TyperPrefs.load(this)
                     handleKeyPress(key)
                 }

@@ -1,78 +1,379 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:background="#0B0E14">
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:padding="20dp">
+android:layout_width="match_parent"
+android:layout_height="match_parent"
+android:background="@color/bg"
+android:fillViewport="true"
+android:overScrollMode="never"
+android:scrollbars="none">
 
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="AF Mir Typerboard"
-            android:textColor="#FFFFFF"
-            android:textSize="22sp"
-            android:textStyle="bold"
-            android:layout_marginBottom="16dp" />
+<LinearLayout
+android:id="@+id/contentRoot"
+android:layout_width="match_parent"
+android:layout_height="wrap_content"
+android:orientation="vertical"
+android:padding="16dp">
 
-        <Button
-            android:id="@+id/btnEnableIme"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="1. Enable Typerboard Keyboard"
-            android:layout_marginBottom="10dp" />
+<LinearLayout
+android:layout_width="match_parent"
+android:layout_height="wrap_content"
+android:background="@drawable/bg_header"
+android:orientation="vertical"
+android:padding="24dp">
 
-        <Button
-            android:id="@+id/btnSelectIme"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="2. Select Typerboard Keyboard"
-            android:layout_marginBottom="10dp" />
+<TextView
+android:layout_width="wrap_content"
+android:layout_height="wrap_content"
+android:background="@drawable/bg_chip_glass"
+android:paddingStart="12dp"
+android:paddingTop="5dp"
+android:paddingEnd="12dp"
+android:paddingBottom="5dp"
+android:text="KEYBOARD  •  v1.0"
+android:textColor="#FFFFFF"
+android:textSize="11sp"
+android:textStyle="bold" />
 
-        <Button
-            android:id="@+id/btnStartOverlay"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="3. Launch Floating Typerboard Panel"
-            android:layout_marginBottom="20dp" />
+<TextView
+android:layout_width="wrap_content"
+android:layout_height="wrap_content"
+android:layout_marginTop="14dp"
+android:text="AF Mir Typerboard"
+android:textColor="#FFFFFF"
+android:textSize="28sp"
+android:textStyle="bold" />
 
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Add Custom Auto Alpha Shortcut"
-            android:textColor="#4ADE80"
-            android:textStyle="bold"
-            android:layout_marginBottom="8dp" />
+<TextView
+android:layout_width="wrap_content"
+android:layout_height="wrap_content"
+android:layout_marginTop="6dp"
+android:text="Smart auto-typing keyboard for faster chats and games."
+android:textColor="#E0E7FF"
+android:textSize="14sp" />
+</LinearLayout>
 
-        <EditText
-            android:id="@+id/etShortcutKey"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:hint="Key (e.g. s)"
-            android:importantForAutofill="no"
-            android:inputType="text"
-            android:textColor="#FFFFFF"
-            android:textColorHint="#9CA3AF"
-            android:maxLength="1" />
+<TextView
+android:layout_width="wrap_content"
+android:layout_height="wrap_content"
+android:layout_marginStart="6dp"
+android:layout_marginTop="24dp"
+android:layout_marginBottom="12dp"
+android:letterSpacing="0.12"
+android:text="SETUP"
+android:textColor="@color/text_muted"
+android:textSize="12sp"
+android:textStyle="bold" />
 
-        <EditText
-            android:id="@+id/etShortcutVal"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:hint="Auto text (e.g. Hello, ready?)"
-            android:importantForAutofill="no"
-            android:inputType="text"
-            android:textColor="#FFFFFF"
-            android:textColorHint="#9CA3AF"
-            android:layout_marginBottom="10dp" />
+<LinearLayout
+android:id="@+id/btnEnableIme"
+android:layout_width="match_parent"
+android:layout_height="wrap_content"
+android:layout_marginBottom="12dp"
+android:background="@drawable/bg_card_ripple"
+android:clickable="true"
+android:focusable="true"
+android:gravity="center_vertical"
+android:orientation="horizontal"
+android:padding="16dp">
 
-        <Button
-            android:id="@+id/btnSaveShortcut"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Save Shortcut" />
-    </LinearLayout>
+<TextView
+android:layout_width="40dp"
+android:layout_height="40dp"
+android:background="@drawable/bg_badge_violet"
+android:gravity="center"
+android:text="1"
+android:textColor="#FFFFFF"
+android:textSize="16sp"
+android:textStyle="bold" />
+
+<LinearLayout
+android:layout_width="0dp"
+android:layout_height="wrap_content"
+android:layout_marginStart="14dp"
+android:layout_marginEnd="8dp"
+android:layout_weight="1"
+android:orientation="vertical">
+
+<TextView
+android:layout_width="wrap_content"
+android:layout_height="wrap_content"
+android:text="Enable keyboard"
+android:textColor="@color/text_primary"
+android:textSize="16sp"
+android:textStyle="bold" />
+
+<TextView
+android:layout_width="wrap_content"
+android:layout_height="wrap_content"
+android:layout_marginTop="2dp"
+android:text="Turn Typerboard on in settings"
+android:textColor="@color/text_muted"
+android:textSize="13sp" />
+</LinearLayout>
+
+<TextView
+android:id="@+id/statusEnable"
+android:layout_width="wrap_content"
+android:layout_height="wrap_content"
+android:background="@drawable/bg_status_off"
+android:paddingStart="10dp"
+android:paddingTop="4dp"
+android:paddingEnd="10dp"
+android:paddingBottom="4dp"
+android:text="..."
+android:textColor="@color/warn"
+android:textSize="11sp"
+android:textStyle="bold" />
+</LinearLayout>
+
+<LinearLayout
+android:id="@+id/btnSelectIme"
+android:layout_width="match_parent"
+android:layout_height="wrap_content"
+android:layout_marginBottom="12dp"
+android:background="@drawable/bg_card_ripple"
+android:clickable="true"
+android:focusable="true"
+android:gravity="center_vertical"
+android:orientation="horizontal"
+android:padding="16dp">
+
+<TextView
+android:layout_width="40dp"
+android:layout_height="40dp"
+android:background="@drawable/bg_badge_blue"
+android:gravity="center"
+android:text="2"
+android:textColor="#FFFFFF"
+android:textSize="16sp"
+android:textStyle="bold" />
+
+<LinearLayout
+android:layout_width="0dp"
+android:layout_height="wrap_content"
+android:layout_marginStart="14dp"
+android:layout_marginEnd="8dp"
+android:layout_weight="1"
+android:orientation="vertical">
+
+<TextView
+android:layout_width="wrap_content"
+android:layout_height="wrap_content"
+android:text="Select keyboard"
+android:textColor="@color/text_primary"
+android:textSize="16sp"
+android:textStyle="bold" />
+
+<TextView
+android:layout_width="wrap_content"
+android:layout_height="wrap_content"
+android:layout_marginTop="2dp"
+android:text="Switch your input method"
+android:textColor="@color/text_muted"
+android:textSize="13sp" />
+</LinearLayout>
+
+<TextView
+android:id="@+id/statusSelect"
+android:layout_width="wrap_content"
+android:layout_height="wrap_content"
+android:background="@drawable/bg_status_off"
+android:paddingStart="10dp"
+android:paddingTop="4dp"
+android:paddingEnd="10dp"
+android:paddingBottom="4dp"
+android:text="..."
+android:textColor="@color/warn"
+android:textSize="11sp"
+android:textStyle="bold" />
+</LinearLayout>
+
+<LinearLayout
+android:id="@+id/btnStartOverlay"
+android:layout_width="match_parent"
+android:layout_height="wrap_content"
+android:layout_marginBottom="12dp"
+android:background="@drawable/bg_card_ripple"
+android:clickable="true"
+android:focusable="true"
+android:gravity="center_vertical"
+android:orientation="horizontal"
+android:padding="16dp">
+
+<TextView
+android:layout_width="40dp"
+android:layout_height="40dp"
+android:background="@drawable/bg_badge_cyan"
+android:gravity="center"
+android:text="3"
+android:textColor="#FFFFFF"
+android:textSize="16sp"
+android:textStyle="bold" />
+
+<LinearLayout
+android:layout_width="0dp"
+android:layout_height="wrap_content"
+android:layout_marginStart="14dp"
+android:layout_marginEnd="8dp"
+android:layout_weight="1"
+android:orientation="vertical">
+
+<TextView
+android:layout_width="wrap_content"
+android:layout_height="wrap_content"
+android:text="Floating panel"
+android:textColor="@color/text_primary"
+android:textSize="16sp"
+android:textStyle="bold" />
+
+<TextView
+android:layout_width="wrap_content"
+android:layout_height="wrap_content"
+android:layout_marginTop="2dp"
+android:text="Quick toggles over any app"
+android:textColor="@color/text_muted"
+android:textSize="13sp" />
+</LinearLayout>
+
+<TextView
+android:id="@+id/statusOverlay"
+android:layout_width="wrap_content"
+android:layout_height="wrap_content"
+android:background="@drawable/bg_status_off"
+android:paddingStart="10dp"
+android:paddingTop="4dp"
+android:paddingEnd="10dp"
+android:paddingBottom="4dp"
+android:text="..."
+android:textColor="@color/warn"
+android:textSize="11sp"
+android:textStyle="bold" />
+</LinearLayout>
+
+<TextView
+android:layout_width="wrap_content"
+android:layout_height="wrap_content"
+android:layout_marginStart="6dp"
+android:layout_marginTop="12dp"
+android:layout_marginBottom="12dp"
+android:letterSpacing="0.12"
+android:text="SHORTCUTS"
+android:textColor="@color/text_muted"
+android:textSize="12sp"
+android:textStyle="bold" />
+
+<LinearLayout
+android:layout_width="match_parent"
+android:layout_height="wrap_content"
+android:background="@drawable/bg_card"
+android:orientation="vertical"
+android:padding="18dp">
+
+<TextView
+android:layout_width="wrap_content"
+android:layout_height="wrap_content"
+android:text="Auto Alpha Shortcut"
+android:textColor="@color/text_primary"
+android:textSize="17sp"
+android:textStyle="bold" />
+
+<TextView
+android:layout_width="wrap_content"
+android:layout_height="wrap_content"
+android:layout_marginTop="2dp"
+android:layout_marginBottom="14dp"
+android:text="Press a key and Typerboard types your text instantly."
+android:textColor="@color/text_muted"
+android:textSize="13sp" />
+
+<LinearLayout
+android:layout_width="match_parent"
+android:layout_height="wrap_content"
+android:orientation="horizontal">
+
+<EditText
+android:id="@+id/etShortcutKey"
+android:layout_width="64dp"
+android:layout_height="52dp"
+android:background="@drawable/bg_input"
+android:gravity="center"
+android:hint="s"
+android:importantForAutofill="no"
+android:inputType="text"
+android:maxLength="1"
+android:maxLines="1"
+android:textColor="@color/accent"
+android:textColorHint="#4B5563"
+android:textSize="18sp"
+android:textStyle="bold" />
+
+<EditText
+android:id="@+id/etShortcutVal"
+android:layout_width="0dp"
+android:layout_height="52dp"
+android:layout_marginStart="10dp"
+android:layout_weight="1"
+android:background="@drawable/bg_input"
+android:hint="Hello, ready?"
+android:imeOptions="actionDone"
+android:importantForAutofill="no"
+android:inputType="text"
+android:maxLines="1"
+android:paddingStart="16dp"
+android:paddingEnd="16dp"
+android:textColor="@color/text_primary"
+android:textColorHint="#4B5563"
+android:textSize="15sp" />
+</LinearLayout>
+
+<Button
+android:id="@+id/btnSaveShortcut"
+style="@style/PrimaryButton"
+android:layout_width="match_parent"
+android:layout_height="52dp"
+android:layout_marginTop="14dp"
+android:text="Save shortcut" />
+
+<View
+android:layout_width="match_parent"
+android:layout_height="1dp"
+android:layout_marginTop="18dp"
+android:layout_marginBottom="14dp"
+android:background="@color/stroke" />
+
+<TextView
+android:layout_width="wrap_content"
+android:layout_height="wrap_content"
+android:layout_marginBottom="10dp"
+android:letterSpacing="0.12"
+android:text="YOUR SHORTCUTS"
+android:textColor="@color/text_muted"
+android:textSize="11sp"
+android:textStyle="bold" />
+
+<TextView
+android:id="@+id/tvEmpty"
+android:layout_width="wrap_content"
+android:layout_height="wrap_content"
+android:text="No shortcuts yet. Add your first one above."
+android:textColor="#4B5563"
+android:textSize="13sp" />
+
+<LinearLayout
+android:id="@+id/shortcutList"
+android:layout_width="match_parent"
+android:layout_height="wrap_content"
+android:orientation="vertical" />
+</LinearLayout>
+
+<TextView
+android:layout_width="match_parent"
+android:layout_height="wrap_content"
+android:layout_marginTop="24dp"
+android:layout_marginBottom="8dp"
+android:gravity="center"
+android:text="Made with ♥ by AF Mir"
+android:textColor="#4B5563"
+android:textSize="12sp" />
+</LinearLayout>
 </ScrollView>

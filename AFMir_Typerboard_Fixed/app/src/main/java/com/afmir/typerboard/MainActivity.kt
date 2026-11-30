@@ -4,43 +4,60 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
 import android.provider.Settings
+import android.view.View
 import android.view.inputmethod.InputMethodManager
-import android.widget.Button
 import android.widget.EditText
+import android.widget.LinearLayout
+import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
 
 class MainActivity : AppCompatActivity() {
+
+    private lateinit var statusEnable: TextView
+    private lateinit var statusSelect: TextView
+    private lateinit var statusOverlay: TextView
+    private lateinit var shortcutList: LinearLayout
+    private lateinit var emptyView: TextView
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         TyperPrefs.load(this)
         setContentView(R.layout.activity_main)
 
-        findViewById<Button>(R.id.btnEnableIme).setOnClickListener {
+        statusEnable = findViewById(R.id.statusEnable)
+        statusSelect = findViewById(R.id.statusSelect)
+        statusOverlay = findViewById(R.id.statusOverlay)
+        shortcutList = findViewById(R.id.shortcutList)
+        emptyView = findViewById(R.id.tvEmpty)
+
+        findViewById<View>(R.id.btnEnableIme).setOnClickListener {
             startActivity(Intent(Settings.ACTION_INPUT_METHOD_SETTINGS))
         }
 
-        findViewById<Button>(R.id.btnSelectIme).setOnClickListener {
+        findViewById<View>(R.id.btnSelectIme).setOnClickListener {
             val imm = getSystemService(INPUT_METHOD_SERVICE) as InputMethodManager
             imm.showInputMethodPicker()
         }
 
-        findViewById<Button>(R.id.btnStartOverlay).setOnClickListener {
+        findViewById<View>(R.id.btnStartOverlay).setOnClickListener {
             if (!Settings.canDrawOverlays(this)) {
                 val intent = Intent(
                     Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
                     Uri.parse("package:$packageName")
                 )
                 startActivity(intent)
-                Toast.makeText(this, "Allow overlay, then tap this button again", Toast.LENGTH_LONG).show()
+                Toast.makeText(this, "Allow overlay, then tap this card again", Toast.LENGTH_LONG).show()
             } else {
                 startService(Intent(this, FloatingTyperService::class.java))
+                Toast.makeText(this, "Floating panel started", Toast.LENGTH_SHORT).show()
             }
         }
 
         val keyInput = findViewById<EditText>(R.id.etShortcutKey)
         val valueInput = findViewById<EditText>(R.id.etShortcutVal)
-        findViewById<Button>(R.id.btnSaveShortcut).setOnClickListener {
+        findViewById<View>(R.id.btnSaveShortcut).setOnClickListener {
             val key = keyInput.text.toString().trim().lowercase()
             val value = valueInput.text.toString().trim()
             if (key.length == 1 && value.isNotEmpty()) {
@@ -48,10 +65,68 @@ class MainActivity : AppCompatActivity() {
                 TyperPrefs.save(this)
                 keyInput.text.clear()
                 valueInput.text.clear()
+                renderShortcuts()
                 Toast.makeText(this, "Shortcut saved", Toast.LENGTH_SHORT).show()
             } else {
                 Toast.makeText(this, "Enter one key and some text", Toast.LENGTH_SHORT).show()
             }
+        }
+
+        renderShortcuts()
+        if (savedInstanceState == null) animateIn()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        refreshStatus()
+    }
+
+    private fun setStatus(view: TextView, ok: Boolean, onText: String, offText: String) {
+        view.text = if (ok) onText else offText
+        view.setBackgroundResource(if (ok) R.drawable.bg_status_on else R.drawable.bg_status_off)
+        view.setTextColor(ContextCompat.getColor(this, if (ok) R.color.accent else R.color.warn))
+    }
+
+    private fun refreshStatus() {
+        val imm = getSystemService(INPUT_METHOD_SERVICE) as InputMethodManager
+        val enabled = imm.enabledInputMethodList.any { it.packageName == packageName }
+        val current = Settings.Secure.getString(contentResolver, Settings.Secure.DEFAULT_INPUT_METHOD) ?: ""
+        val selected = current.startsWith("$packageName/")
+        setStatus(statusEnable, enabled, "Enabled", "Off")
+        setStatus(statusSelect, selected, "Active", "Not active")
+        setStatus(statusOverlay, Settings.canDrawOverlays(this), "Allowed", "Needs access")
+    }
+
+    private fun renderShortcuts() {
+        shortcutList.removeAllViews()
+        val items = TyperPrefs.alphaMap.entries.sortedBy { it.key }
+        emptyView.visibility = if (items.isEmpty()) View.VISIBLE else View.GONE
+        for (entry in items) {
+            val shortcutKey = entry.key
+            val row = layoutInflater.inflate(R.layout.item_shortcut, shortcutList, false)
+            row.findViewById<TextView>(R.id.scKey).text = shortcutKey.uppercase()
+            row.findViewById<TextView>(R.id.scText).text = entry.value
+            row.findViewById<View>(R.id.scDelete).setOnClickListener {
+                TyperPrefs.alphaMap.remove(shortcutKey)
+                TyperPrefs.save(this)
+                renderShortcuts()
+            }
+            shortcutList.addView(row)
+        }
+    }
+
+    private fun animateIn() {
+        val root = findViewById<LinearLayout>(R.id.contentRoot)
+        for (i in 0 until root.childCount) {
+            val v = root.getChildAt(i)
+            v.alpha = 0f
+            v.translationY = 48f
+            v.animate()
+                .alpha(1f)
+                .translationY(0f)
+                .setStartDelay(70L * i)
+                .setDuration(380L)
+                .start()
         }
     }
 }

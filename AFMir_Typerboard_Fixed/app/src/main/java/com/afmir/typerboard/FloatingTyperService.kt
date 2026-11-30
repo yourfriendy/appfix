@@ -52,11 +52,17 @@ class FloatingTyperService : Service() {
         val btnIphone = view.findViewById<Button>(R.id.ovBtnIphone)
         val btnClose = view.findViewById<TextView>(R.id.ovBtnClose)
 
+        fun setToggle(b: Button, on: Boolean) {
+            b.text = if (on) "ON" else "OFF"
+            b.setBackgroundResource(if (on) R.drawable.bg_toggle_on else R.drawable.bg_toggle_off)
+            b.setTextColor(if (on) 0xFF04120B.toInt() else 0xFF9CA3AF.toInt())
+        }
+
         fun refreshLabels() {
-            btnNums.text = if (TyperPrefs.autoNums) "On" else "Off"
-            btnAlpha.text = if (TyperPrefs.autoAlpha) "On" else "Off"
-            btnWords.text = if (TyperPrefs.autoWords) "On" else "Off"
-            btnIphone.text = if (TyperPrefs.iphoneDrop) "On" else "Off"
+            setToggle(btnNums, TyperPrefs.autoNums)
+            setToggle(btnAlpha, TyperPrefs.autoAlpha)
+            setToggle(btnWords, TyperPrefs.autoWords)
+            setToggle(btnIphone, TyperPrefs.iphoneDrop)
         }
         refreshLabels()
 
