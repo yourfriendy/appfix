@@ -50,6 +50,8 @@ class FloatingTyperService : Service() {
         val btnAlpha = view.findViewById<Button>(R.id.ovBtnAlpha)
         val btnWords = view.findViewById<Button>(R.id.ovBtnWords)
         val btnIphone = view.findViewById<Button>(R.id.ovBtnIphone)
+        val btnEmoji = view.findViewById<Button>(R.id.ovBtnEmoji)
+        val btnManage = view.findViewById<TextView>(R.id.ovBtnManage)
         val btnClose = view.findViewById<TextView>(R.id.ovBtnClose)
 
         fun setToggle(b: Button, on: Boolean) {
@@ -63,6 +65,7 @@ class FloatingTyperService : Service() {
             setToggle(btnAlpha, TyperPrefs.autoAlpha)
             setToggle(btnWords, TyperPrefs.autoWords)
             setToggle(btnIphone, TyperPrefs.iphoneDrop)
+            setToggle(btnEmoji, TyperPrefs.latestEmoji)
         }
         refreshLabels()
 
@@ -85,6 +88,16 @@ class FloatingTyperService : Service() {
             TyperPrefs.iphoneDrop = !TyperPrefs.iphoneDrop
             TyperPrefs.save(this)
             refreshLabels()
+        }
+        btnEmoji.setOnClickListener {
+            TyperPrefs.latestEmoji = !TyperPrefs.latestEmoji
+            TyperPrefs.save(this)
+            refreshLabels()
+        }
+        btnManage.setOnClickListener {
+            val i = Intent(this, ShortcutsActivity::class.java)
+            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            startActivity(i)
         }
         btnClose.setOnClickListener { stopSelf() }
 

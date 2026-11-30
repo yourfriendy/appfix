@@ -18,6 +18,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var statusEnable: TextView
     private lateinit var statusSelect: TextView
     private lateinit var statusOverlay: TextView
+    private lateinit var statusManage: TextView
     private lateinit var shortcutList: LinearLayout
     private lateinit var emptyView: TextView
 
@@ -29,6 +30,7 @@ class MainActivity : AppCompatActivity() {
         statusEnable = findViewById(R.id.statusEnable)
         statusSelect = findViewById(R.id.statusSelect)
         statusOverlay = findViewById(R.id.statusOverlay)
+        statusManage = findViewById(R.id.statusManage)
         shortcutList = findViewById(R.id.shortcutList)
         emptyView = findViewById(R.id.tvEmpty)
 
@@ -55,6 +57,10 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
+        findViewById<View>(R.id.btnManage).setOnClickListener {
+            startActivity(Intent(this, ShortcutsActivity::class.java))
+        }
+
         val keyInput = findViewById<EditText>(R.id.etShortcutKey)
         val valueInput = findViewById<EditText>(R.id.etShortcutVal)
         findViewById<View>(R.id.btnSaveShortcut).setOnClickListener {
@@ -78,6 +84,8 @@ class MainActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
+        TyperPrefs.load(this)
+        renderShortcuts()
         refreshStatus()
     }
 
@@ -95,6 +103,7 @@ class MainActivity : AppCompatActivity() {
         setStatus(statusEnable, enabled, "Enabled", "Off")
         setStatus(statusSelect, selected, "Active", "Not active")
         setStatus(statusOverlay, Settings.canDrawOverlays(this), "Allowed", "Needs access")
+        setStatus(statusManage, true, "Open", "Open")
     }
 
     private fun renderShortcuts() {

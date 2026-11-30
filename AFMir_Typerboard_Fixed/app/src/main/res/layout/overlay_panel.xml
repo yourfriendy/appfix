@@ -135,4 +135,43 @@ android:layout_width="56dp"
 android:layout_height="30dp"
 android:text="ON" />
 </LinearLayout>
+
+<LinearLayout
+android:layout_width="match_parent"
+android:layout_height="wrap_content"
+android:gravity="center_vertical"
+android:orientation="horizontal"
+android:paddingTop="6dp"
+android:paddingBottom="6dp">
+
+<TextView
+android:layout_width="0dp"
+android:layout_height="wrap_content"
+android:layout_weight="1"
+android:text="iPhone Emoji"
+android:textColor="#F3F4F6"
+android:textSize="14sp" />
+
+<Button
+android:id="@+id/ovBtnEmoji"
+style="@style/ToggleBtn"
+android:layout_width="56dp"
+android:layout_height="30dp"
+android:text="OFF" />
+</LinearLayout>
+
+<TextView
+android:id="@+id/ovBtnManage"
+android:layout_width="match_parent"
+android:layout_height="wrap_content"
+android:layout_marginTop="10dp"
+android:background="@drawable/bg_chip"
+android:clickable="true"
+android:focusable="true"
+android:gravity="center"
+android:padding="10dp"
+android:text="⚡ Manage shortcuts"
+android:textColor="#34D399"
+android:textSize="13sp"
+android:textStyle="bold" />
 </LinearLayout>

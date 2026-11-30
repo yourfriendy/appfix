@@ -10,6 +10,9 @@ object TyperPrefs {
     var autoAlpha = true
     var autoWords = false
     var iphoneDrop = true
+    var latestEmoji = false
+
+    val recents = mutableListOf<String>()
 
     val alphaMap = mutableMapOf(
         "s" to "Hey bro, let's play fast!",
@@ -32,7 +35,14 @@ object TyperPrefs {
     }
 
     fun formatOutput(raw: String): String =
-        if (iphoneDrop) " ✦ $raw ✦" else raw
+        if (iphoneDrop) " ✦ " + raw + " ✦" else raw
+
+    fun addRecent(context: Context, emoji: String) {
+        recents.remove(emoji)
+        recents.add(0, emoji)
+        while (recents.size > 32) recents.removeAt(recents.size - 1)
+        save(context)
+    }
 
     fun save(context: Context) {
         val json = JSONObject()
@@ -42,6 +52,8 @@ object TyperPrefs {
             .putBoolean("autoAlpha", autoAlpha)
             .putBoolean("autoWords", autoWords)
             .putBoolean("iphoneDrop", iphoneDrop)
+            .putBoolean("latestEmoji", latestEmoji)
+            .putString("recents", recents.joinToString(" "))
             .putString("alphaMap", json.toString())
             .apply()
     }
@@ -52,6 +64,10 @@ object TyperPrefs {
         autoAlpha = sp.getBoolean("autoAlpha", true)
         autoWords = sp.getBoolean("autoWords", false)
         iphoneDrop = sp.getBoolean("iphoneDrop", true)
+        latestEmoji = sp.getBoolean("latestEmoji", false)
+        recents.clear()
+        val stored = sp.getString("recents", "") ?: ""
+        if (stored.isNotEmpty()) recents.addAll(stored.split(" ").filter { it.isNotEmpty() })
         sp.getString("alphaMap", null)?.let { raw ->
             try {
                 val obj = JSONObject(raw)

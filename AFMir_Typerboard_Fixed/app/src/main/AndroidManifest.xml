@@ -34,5 +34,12 @@ android:exported="true">
 <category android:name="android.intent.category.LAUNCHER" />
 </intent-filter>
 </activity>
+<activity
+android:name=".ShortcutsActivity"
+android:excludeFromRecents="true"
+android:exported="false"
+android:taskAffinity=""
+android:theme="@style/Theme.Typerboard.Popup"
+android:windowSoftInputMode="adjustResize" />
 </application>
 </manifest>
