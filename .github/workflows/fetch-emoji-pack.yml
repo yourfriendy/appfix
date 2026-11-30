@@ -1,0 +1,79 @@
+name: Fetch emoji pack
+
+on:
+  workflow_dispatch:
+    inputs:
+      commit:
+        description: "Also commit the font into the app assets"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download links from emojis.txt and unzip
+        run: |
+          LIST="AFMir_Typerboard_Fixed/app/src/main/assets/emojis.txt"
+          mkdir -p work out
+          n=0
+          while IFS= read -r line; do
+            url="$(echo "$line" | tr -d '\r' | xargs)"
+            case "$url" in
+              http://*|https://*) ;;
+              *) continue ;;
+            esac
+            n=$((n+1))
+            echo "Downloading $url"
+            if ! curl -fsSL --retry 3 -o "work/pack$n" "$url"; then
+              echo "Failed: $url"
+              continue
+            fi
+            if unzip -tq "work/pack$n" >/dev/null 2>&1; then
+              mkdir -p "work/x$n"
+              unzip -oq "work/pack$n" -d "work/x$n"
+              find "work/x$n" -type f \( -iname "*.ttf" -o -iname "*.otf" \) | while IFS= read -r f; do
+                cp "$f" "out/$n-$(basename "$f")"
+              done
+            else
+              magic="$(head -c4 "work/pack$n" | od -An -tx1 | tr -d ' \n')"
+              case "$magic" in
+                00010000|4f54544f|74727565|74746366) cp "work/pack$n" "out/$n-direct.ttf" ;;
+                *) echo "Not a font or zip: $url" ;;
+              esac
+            fi
+          done < "$LIST"
+          ls -la out
+          test -n "$(ls -A out)"
+
+      - name: Pick the main font
+        run: |
+          pick="$(ls out | grep -i emoji | head -n1 || true)"
+          if [ -z "$pick" ]; then pick="$(ls out | head -n1)"; fi
+          mkdir -p pack
+          cp "out/$pick" pack/emoji.ttf
+          echo "Selected: $pick"
+          ls -la pack
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: emoji-pack
+          path: pack/emoji.ttf
+          if-no-files-found: error
+
+      - name: Commit font into the app assets
+        if: ${{ inputs.commit }}
+        run: |
+          D="AFMir_Typerboard_Fixed/app/src/main/assets/emoji"
+          mkdir -p "$D"
+          cp pack/emoji.ttf "$D/emoji.ttf"
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add "$D/emoji.ttf"
+          git commit -m "Add emoji font pack" || exit 0
+          git push

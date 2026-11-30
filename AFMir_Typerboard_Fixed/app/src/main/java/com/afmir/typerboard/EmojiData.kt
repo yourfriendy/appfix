@@ -1,6 +1,7 @@
 package com.afmir.typerboard
 
 import android.graphics.Paint
+import android.graphics.Typeface
 
 object EmojiData {
     class Category(val icon: String, val emojis: List<String>)
@@ -14,6 +15,15 @@ object EmojiData {
     }
 
     private val paint = Paint()
+    private var catCache: List<Category>? = null
+    private var latestCache: List<String>? = null
+
+    // Call with the installed emoji font (or null for the phone's font) - rebuilds the lists.
+    fun useTypeface(tf: Typeface?) {
+        paint.typeface = tf
+        catCache = null
+        latestCache = null
+    }
 
     // Keep only emoji the device font can really draw (hides empty boxes on older phones).
     private fun strict(list: List<String>): List<String> = list.filter { paint.hasGlyph(it) }
@@ -39,7 +49,14 @@ object EmojiData {
         l
     }
 
-    val latestSupported: List<String> by lazy { strict(latestRaw) }
+    val latestSupported: List<String>
+        get() {
+            val c = latestCache
+            if (c != null) return c
+            val v = strict(latestRaw)
+            latestCache = v
+            return v
+        }
 
     private val rawCategories: List<Pair<String, List<String>>> = listOf(
         Pair("😀", split("😀 😃 😄 😁 😆 😅 🤣 😂 🙂 🙃 😉 😊 😇 🥰 😍 🤩 😘 😗 😚 😙 🥲 😋 😛 😜 🤪 😝 🤑 🤗 🤭 🤫 🤔 🤐 🤨 😐 😑 😶 😏 😒 🙄 😬 🤥 😌 😔 😪 🤤 😴 😷 🤒 🤕 🤢 🤮 🤧 🥵 🥶 🥴 😵 🤯 🤠 🥳 🥸 😎 🤓 🧐 😕 😟 🙁 😮 😯 😲 😳 🥺 😦 😧 😨 😰 😥 😢 😭 😱 😖 😣 😞 😓 😩 😫 🥱 😤 😡 😠 🤬 😈 👿 💀 💩 🤡 👹 👺 👻 👽 👾 🤖 😺 😸 😹 😻 😼 😽 🙀 😿 😾")),
@@ -54,9 +71,14 @@ object EmojiData {
         Pair("🏁", split("🏁 🚩 🎌 🏴 🏳 🇺🇸 🇬🇧 🇮🇳 🇵🇰 🇧🇩 🇨🇦 🇦🇺 🇩🇪 🇫🇷 🇮🇹 🇪🇸 🇧🇷 🇦🇷 🇲🇽 🇯🇵 🇰🇷 🇨🇳 🇷🇺 🇹🇷 🇸🇦 🇦🇪 🇪🇬 🇿🇦 🇳🇬 🇮🇩 🇲🇾 🇸🇬 🇹🇭 🇻🇳 🇵🇭 🇳🇵 🇱🇰 🇦🇫 🇮🇷 🇮🇶 🇶🇦 🇰🇼 🇳🇱 🇸🇪 🇳🇴 🇨🇭 🇵🇹 🇬🇷 🇺🇦 🇵🇱"))
     )
 
-    val categories: List<Category> by lazy {
-        rawCategories.map { Category(it.first, filterOrAll(it.second)) }
-    }
+    val categories: List<Category>
+        get() {
+            val c = catCache
+            if (c != null) return c
+            val v = rawCategories.map { Category(it.first, filterOrAll(it.second)) }
+            catCache = v
+            return v
+        }
 
     private val suggestions: Map<String, List<String>> = mapOf(
         "love" to split("❤ 😍 🥰 😘 🩷 🫶"),

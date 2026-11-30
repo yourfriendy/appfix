@@ -1,0 +1,6 @@
+# AF Mir Typerboard - emoji packs
+# One URL per line. Direct .ttf/.otf links or .zip files that contain a .ttf.
+# The app tries the links in order and uses the first one that works.
+# Lines starting with # are ignored. Only add packs you have the right to use.
+https://github.com/googlefonts/noto-emoji/raw/main/fonts/NotoColorEmoji.ttf
+https://github.com/googlefonts/noto-emoji/raw/v2.048/fonts/NotoColorEmoji.ttf

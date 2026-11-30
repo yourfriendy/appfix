@@ -54,6 +54,7 @@ class AfMirInputMethodService : InputMethodService() {
     override fun onCreate() {
         super.onCreate()
         TyperPrefs.load(this)
+        EmojiData.useTypeface(EmojiFont.current(this))
     }
 
     override fun onEvaluateFullscreenMode(): Boolean = false
@@ -84,6 +85,7 @@ class AfMirInputMethodService : InputMethodService() {
     override fun onStartInputView(info: EditorInfo?, restarting: Boolean) {
         super.onStartInputView(info, restarting)
         TyperPrefs.load(this)
+        EmojiData.useTypeface(EmojiFont.current(this))
         if (!::keysArea.isInitialized) return
         val cls = (info?.inputType ?: 0) and InputType.TYPE_MASK_CLASS
         layer = if (cls == InputType.TYPE_CLASS_NUMBER || cls == InputType.TYPE_CLASS_PHONE) Layer.SYM1 else Layer.LETTERS
@@ -103,6 +105,11 @@ class AfMirInputMethodService : InputMethodService() {
     // ---------- helpers ----------
 
     private fun dp(v: Int): Int = (v * resources.displayMetrics.density + 0.5f).toInt()
+
+    private fun applyEmojiFont(tv: TextView) {
+        val tf = EmojiFont.current(this)
+        if (tf != null) tv.typeface = tf
+    }
 
     private fun tap(v: View, action: () -> Unit) {
         v.setOnClickListener {
@@ -452,6 +459,7 @@ class AfMirInputMethodService : InputMethodService() {
         tv.gravity = Gravity.CENTER
         tv.setPadding(dp(14), 0, dp(14), 0)
         tv.text = label
+        if (big) applyEmojiFont(tv)
         tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, if (big) 20f else 13f)
         tv.setTextColor(light)
         tv.background = getDrawable(R.drawable.bg_chip_suggest)
@@ -520,6 +528,7 @@ class AfMirInputMethodService : InputMethodService() {
             tv.layoutParams = lp
             tv.gravity = Gravity.CENTER
             tv.text = g.first
+            applyEmojiFont(tv)
             tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 18f)
             tv.isClickable = true
             tv.setOnClickListener {
@@ -577,6 +586,7 @@ class AfMirInputMethodService : InputMethodService() {
         tv.layoutParams = LinearLayout.LayoutParams(0, dp(46), 1f)
         tv.gravity = Gravity.CENTER
         tv.text = e
+        applyEmojiFont(tv)
         tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 26f)
         tv.background = getDrawable(R.drawable.bg_emoji_cell)
         tv.isClickable = true

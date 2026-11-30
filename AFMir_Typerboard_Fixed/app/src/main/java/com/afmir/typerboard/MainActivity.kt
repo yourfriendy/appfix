@@ -19,6 +19,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var statusSelect: TextView
     private lateinit var statusOverlay: TextView
     private lateinit var statusManage: TextView
+    private lateinit var statusEmojiPack: TextView
     private lateinit var shortcutList: LinearLayout
     private lateinit var emptyView: TextView
 
@@ -31,6 +32,7 @@ class MainActivity : AppCompatActivity() {
         statusSelect = findViewById(R.id.statusSelect)
         statusOverlay = findViewById(R.id.statusOverlay)
         statusManage = findViewById(R.id.statusManage)
+        statusEmojiPack = findViewById(R.id.statusEmojiPack)
         shortcutList = findViewById(R.id.shortcutList)
         emptyView = findViewById(R.id.tvEmpty)
 
@@ -59,6 +61,14 @@ class MainActivity : AppCompatActivity() {
 
         findViewById<View>(R.id.btnManage).setOnClickListener {
             startActivity(Intent(this, ShortcutsActivity::class.java))
+        }
+
+        findViewById<View>(R.id.btnEmojiPack).setOnClickListener { startEmojiInstall() }
+        findViewById<View>(R.id.btnEmojiPack).setOnLongClickListener {
+            EmojiFont.remove(this)
+            refreshStatus()
+            Toast.makeText(this, "Emoji pack removed", Toast.LENGTH_SHORT).show()
+            true
         }
 
         val keyInput = findViewById<EditText>(R.id.etShortcutKey)
@@ -104,6 +114,29 @@ class MainActivity : AppCompatActivity() {
         setStatus(statusSelect, selected, "Active", "Not active")
         setStatus(statusOverlay, Settings.canDrawOverlays(this), "Allowed", "Needs access")
         setStatus(statusManage, true, "Open", "Open")
+        if (!EmojiFont.isBusy) {
+            setStatus(statusEmojiPack, EmojiFont.isInstalled(this), "Installed", "Not installed")
+        }
+    }
+
+    private fun startEmojiInstall() {
+        if (EmojiFont.isBusy) {
+            Toast.makeText(this, "Download already running", Toast.LENGTH_SHORT).show()
+            return
+        }
+        setStatus(statusEmojiPack, false, "", "Starting")
+        EmojiFont.install(this, object : EmojiFont.Listener {
+            override fun onProgress(text: String) {
+                if (!isFinishing) setStatus(statusEmojiPack, false, "", text)
+            }
+
+            override fun onDone(ok: Boolean, message: String) {
+                if (!isFinishing) {
+                    refreshStatus()
+                    Toast.makeText(this@MainActivity, message, Toast.LENGTH_LONG).show()
+                }
+            }
+        })
     }
 
     private fun renderShortcuts() {
