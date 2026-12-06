@@ -374,6 +374,68 @@ android:textSize="11sp"
 android:textStyle="bold" />
 </LinearLayout>
 
+<LinearLayout
+android:id="@+id/btnEmojiLocal"
+android:layout_width="match_parent"
+android:layout_height="wrap_content"
+android:layout_marginBottom="12dp"
+android:background="@drawable/bg_card_ripple"
+android:clickable="true"
+android:focusable="true"
+android:gravity="center_vertical"
+android:orientation="horizontal"
+android:padding="16dp">
+
+<TextView
+android:layout_width="40dp"
+android:layout_height="40dp"
+android:background="@drawable/bg_badge_violet"
+android:gravity="center"
+android:text="6"
+android:textColor="#FFFFFF"
+android:textSize="16sp"
+android:textStyle="bold" />
+
+<LinearLayout
+android:layout_width="0dp"
+android:layout_height="wrap_content"
+android:layout_marginStart="14dp"
+android:layout_marginEnd="8dp"
+android:layout_weight="1"
+android:orientation="vertical">
+
+<TextView
+android:layout_width="wrap_content"
+android:layout_height="wrap_content"
+android:text="Pick from storage"
+android:textColor="@color/text_primary"
+android:textSize="16sp"
+android:textStyle="bold" />
+
+<TextView
+android:layout_width="wrap_content"
+android:layout_height="wrap_content"
+android:layout_marginTop="2dp"
+android:text="Choose a .ttf or .zip from your phone"
+android:textColor="@color/text_muted"
+android:textSize="13sp" />
+</LinearLayout>
+
+<TextView
+android:id="@+id/statusEmojiLocal"
+android:layout_width="wrap_content"
+android:layout_height="wrap_content"
+android:background="@drawable/bg_status_off"
+android:paddingStart="10dp"
+android:paddingTop="4dp"
+android:paddingEnd="10dp"
+android:paddingBottom="4dp"
+android:text="..."
+android:textColor="@color/warn"
+android:textSize="11sp"
+android:textStyle="bold" />
+</LinearLayout>
+
 <TextView
 android:layout_width="wrap_content"
 android:layout_height="wrap_content"

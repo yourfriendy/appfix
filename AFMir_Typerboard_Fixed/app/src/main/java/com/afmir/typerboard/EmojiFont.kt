@@ -2,6 +2,7 @@ package com.afmir.typerboard
 
 import android.content.Context
 import android.graphics.Typeface
+import android.net.Uri
 import android.os.Handler
 import android.os.Looper
 import java.io.BufferedInputStream
@@ -132,6 +133,54 @@ object EmojiFont {
                     }
                 }
                 if (!ok) msg = lastError
+                work.deleteRecursively()
+            } catch (e: Exception) {
+                msg = e.message ?: e.toString()
+            }
+            isBusy = false
+            main.post { listener.onDone(ok, msg) }
+        }.start()
+    }
+
+    // Install from a file the user picked on the phone (.ttf/.otf, or a .zip that contains one).
+    fun installFromUri(ctx: Context, uri: Uri, listener: Listener) {
+        if (isBusy) return
+        isBusy = true
+        val app = ctx.applicationContext
+        val main = Handler(Looper.getMainLooper())
+        Thread {
+            var ok = false
+            var msg = ""
+            try {
+                val work = File(app.cacheDir, "emoji_local")
+                work.deleteRecursively()
+                work.mkdirs()
+                val picked = File(work, "picked")
+                main.post { listener.onProgress("Reading") }
+                val input = app.contentResolver.openInputStream(uri) ?: throw Exception("Cannot open that file")
+                input.use { ins ->
+                    FileOutputStream(picked).use { out -> ins.copyTo(out) }
+                }
+                if (picked.length() < 4L) throw Exception("That file is empty")
+                val h = head(picked)
+                val font: File? = when {
+                    isZip(h) -> {
+                        main.post { listener.onProgress("Unzipping") }
+                        extractBest(picked, File(work, "x"))
+                    }
+                    isFont(h) -> picked
+                    else -> null
+                }
+                if (font == null) throw Exception("No .ttf found in that file")
+                val target = fontFile(app)
+                target.parentFile?.mkdirs()
+                font.copyTo(target, overwrite = true)
+                Typeface.createFromFile(target)
+                prefs(app).edit().putBoolean("removed", false).apply()
+                cached = null
+                cachedStamp = -1L
+                ok = true
+                msg = "Emoji pack installed from storage"
                 work.deleteRecursively()
             } catch (e: Exception) {
                 msg = e.message ?: e.toString()

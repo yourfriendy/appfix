@@ -10,6 +10,7 @@ import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 
@@ -20,6 +21,11 @@ class MainActivity : AppCompatActivity() {
     private lateinit var statusOverlay: TextView
     private lateinit var statusManage: TextView
     private lateinit var statusEmojiPack: TextView
+    private lateinit var statusEmojiLocal: TextView
+
+    private val pickEmojiFile = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) startLocalInstall(uri)
+    }
     private lateinit var shortcutList: LinearLayout
     private lateinit var emptyView: TextView
 
@@ -33,6 +39,7 @@ class MainActivity : AppCompatActivity() {
         statusOverlay = findViewById(R.id.statusOverlay)
         statusManage = findViewById(R.id.statusManage)
         statusEmojiPack = findViewById(R.id.statusEmojiPack)
+        statusEmojiLocal = findViewById(R.id.statusEmojiLocal)
         shortcutList = findViewById(R.id.shortcutList)
         emptyView = findViewById(R.id.tvEmpty)
 
@@ -64,6 +71,13 @@ class MainActivity : AppCompatActivity() {
         }
 
         findViewById<View>(R.id.btnEmojiPack).setOnClickListener { startEmojiInstall() }
+        findViewById<View>(R.id.btnEmojiLocal).setOnClickListener {
+            if (EmojiFont.isBusy) {
+                Toast.makeText(this, "Please wait, installing", Toast.LENGTH_SHORT).show()
+            } else {
+                pickEmojiFile.launch(arrayOf("*/*"))
+            }
+        }
         findViewById<View>(R.id.btnEmojiPack).setOnLongClickListener {
             EmojiFont.remove(this)
             refreshStatus()
@@ -117,6 +131,27 @@ class MainActivity : AppCompatActivity() {
         if (!EmojiFont.isBusy) {
             setStatus(statusEmojiPack, EmojiFont.isInstalled(this), "Installed", "Not installed")
         }
+        setStatus(statusEmojiLocal, true, "Browse", "Browse")
+    }
+
+    private fun startLocalInstall(uri: Uri) {
+        if (EmojiFont.isBusy) {
+            Toast.makeText(this, "Please wait, installing", Toast.LENGTH_SHORT).show()
+            return
+        }
+        setStatus(statusEmojiPack, false, "", "Reading")
+        EmojiFont.installFromUri(this, uri, object : EmojiFont.Listener {
+            override fun onProgress(text: String) {
+                if (!isFinishing) setStatus(statusEmojiPack, false, "", text)
+            }
+
+            override fun onDone(ok: Boolean, message: String) {
+                if (!isFinishing) {
+                    refreshStatus()
+                    Toast.makeText(this@MainActivity, message, Toast.LENGTH_LONG).show()
+                }
+            }
+        })
     }
 
     private fun startEmojiInstall() {
