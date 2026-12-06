@@ -11,6 +11,7 @@ object TyperPrefs {
     var autoWords = false
     var iphoneDrop = true
     var latestEmoji = false
+    var pngMode = false
 
     val recents = mutableListOf<String>()
 
@@ -53,6 +54,7 @@ object TyperPrefs {
             .putBoolean("autoWords", autoWords)
             .putBoolean("iphoneDrop", iphoneDrop)
             .putBoolean("latestEmoji", latestEmoji)
+            .putBoolean("pngMode", pngMode)
             .putString("recents", recents.joinToString(" "))
             .putString("alphaMap", json.toString())
             .apply()
@@ -65,6 +67,7 @@ object TyperPrefs {
         autoWords = sp.getBoolean("autoWords", false)
         iphoneDrop = sp.getBoolean("iphoneDrop", true)
         latestEmoji = sp.getBoolean("latestEmoji", false)
+        pngMode = sp.getBoolean("pngMode", false)
         recents.clear()
         val stored = sp.getString("recents", "") ?: ""
         if (stored.isNotEmpty()) recents.addAll(stored.split(" ").filter { it.isNotEmpty() })

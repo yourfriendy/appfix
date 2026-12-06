@@ -1,6 +1,13 @@
 package com.afmir.typerboard
 
+import android.content.ClipDescription
 import android.content.Intent
+import android.os.Build
+import android.widget.Toast
+import androidx.core.content.FileProvider
+import androidx.core.view.inputmethod.EditorInfoCompat
+import androidx.core.view.inputmethod.InputConnectionCompat
+import androidx.core.view.inputmethod.InputContentInfoCompat
 import android.graphics.Typeface
 import android.inputmethodservice.InputMethodService
 import android.os.Handler
@@ -49,6 +56,7 @@ class AfMirInputMethodService : InputMethodService() {
     private val letterKeys = mutableListOf<Pair<TextView, String>>()
     private var shiftKey: TextView? = null
     private val tabViews = mutableListOf<TextView>()
+    private var pngKey: TextView? = null
     private var groups: List<Pair<String, List<String>>> = emptyList()
 
     override fun onCreate() {
@@ -495,8 +503,58 @@ class AfMirInputMethodService : InputMethodService() {
 
     // ---------- emoji panel ----------
 
+    private fun toast(msg: String) {
+        Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
+    }
+
+    private fun updatePngKey() {
+        val k = pngKey ?: return
+        k.background = getDrawable(if (TyperPrefs.pngMode) R.drawable.key_shift_on_bg else R.drawable.key_func_bg)
+        k.setTextColor(if (TyperPrefs.pngMode) dark else light)
+    }
+
+    // Long-press on an emoji: save it as a transparent PNG in Pictures/AFMirEmoji.
+    private fun saveEmojiPng(e: String) {
+        val ok = try {
+            EmojiPng.saveToGallery(this, e)
+        } catch (ex: Exception) {
+            false
+        }
+        toast(if (ok) "PNG saved to Pictures/AFMirEmoji" else "Could not save the PNG")
+    }
+
+    // PNG mode: hand the picture to the app if it accepts images, otherwise save it to the gallery.
+    private fun sendEmojiPng(e: String) {
+        val ic = currentInputConnection
+        val ei = currentInputEditorInfo
+        var sent = false
+        try {
+            if (ic != null && ei != null) {
+                val mimes = EditorInfoCompat.getContentMimeTypes(ei)
+                val accepts = mimes.any { ClipDescription.compareMimeTypes("image/png", it) }
+                if (accepts) {
+                    val file = EmojiPng.cacheFile(this, e)
+                    val uri = FileProvider.getUriForFile(this, packageName + ".fileprovider", file)
+                    val info = InputContentInfoCompat(uri, ClipDescription("emoji", arrayOf("image/png")), null)
+                    var flags = 0
+                    if (Build.VERSION.SDK_INT >= 25) {
+                        flags = flags or InputConnectionCompat.INPUT_CONTENT_GRANT_READ_URI_PERMISSION
+                    }
+                    sent = InputConnectionCompat.commitContent(ic, ei, info, flags, null)
+                }
+            }
+        } catch (ex: Exception) {
+            sent = false
+        }
+        if (!sent) saveEmojiPng(e)
+    }
+
     private fun commitEmoji(e: String) {
-        currentInputConnection?.commitText(e, 1)
+        if (TyperPrefs.pngMode) {
+            sendEmojiPng(e)
+        } else {
+            currentInputConnection?.commitText(e, 1)
+        }
         TyperPrefs.addRecent(this, e)
     }
 
@@ -505,6 +563,7 @@ class AfMirInputMethodService : InputMethodService() {
         keysArea.visibility = if (show) View.GONE else View.VISIBLE
         if (show) {
             buildEmojiTabs()
+            updatePngKey()
         }
     }
 
@@ -594,6 +653,11 @@ class AfMirInputMethodService : InputMethodService() {
             it.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
             commitEmoji(e)
         }
+        tv.setOnLongClickListener {
+            it.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
+            saveEmojiPng(e)
+            true
+        }
         return tv
     }
 
@@ -602,6 +666,17 @@ class AfMirInputMethodService : InputMethodService() {
         val abc = keyView("ABC", 1.6f, R.drawable.key_func_bg, 15f)
         tap(abc) { showEmoji(false) }
         emojiBottom.addView(abc)
+
+        val png = keyView("PNG", 1.4f, R.drawable.key_func_bg, 13f)
+        tap(png) {
+            TyperPrefs.pngMode = !TyperPrefs.pngMode
+            TyperPrefs.save(this)
+            updatePngKey()
+            toast(if (TyperPrefs.pngMode) "PNG mode on: emoji are sent as pictures" else "PNG mode off")
+        }
+        pngKey = png
+        emojiBottom.addView(png)
+        updatePngKey()
 
         val space = keyView("AF Mir", 5f, R.drawable.key_bg, 13f)
         space.setTextColor(0xFF8B95A7.toInt())
